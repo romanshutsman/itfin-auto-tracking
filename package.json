@@ -1,0 +1,8 @@
+{
+  "name": "itfin-auto",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cursor/sdk": "^1.6.1"
+  }
+}

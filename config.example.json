@@ -1,0 +1,18 @@
+{
+  "azureDevOps": {
+    "organization": "https://dev.azure.com/your-org",
+    "project": "your-project"
+  },
+  "gitAuthor": "YourGitAuthorName",
+  "reposRoot": "~/Projects",
+  "workProjectName": "Acme",
+  "itfin": {
+    "clientAgreementId": 12345,
+    "projectName": "Your ITFin project",
+    "minutesPerDay": 480
+  },
+  "commentExamples": [
+    "#101 Checkout UI: added address validation and fixed the empty-cart crash; opened PR 42.",
+    "Completed #99: moved payment API URLs to config and fixed currency rounding (PR 40 merged)."
+  ]
+}
