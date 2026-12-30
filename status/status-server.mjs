@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Local JSON API for ITFin-Status.html (file://). No ITFin login on refresh.
-// Started at login by launchd (com.itfin-mcp.status).
+// Local status dashboard — no ITFin login on refresh; reads token state, launchd and logs only.
+//   npm run status
+//   open http://127.0.0.1:17340
 
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -13,6 +14,7 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
 const AUTO = join(HERE, "..");
+const PUBLIC = join(HERE, "public");
 const PORT = Number(process.env.ITFIN_STATUS_PORT) || 17340;
 const HOST = "127.0.0.1";
 const ITFIN = join(homedir(), ".local", "bin", "itfin");
@@ -151,19 +153,14 @@ async function collectStatus() {
   };
 }
 
-function cors(res) {
-  res.setHeader("access-control-allow-origin", "*");
-  res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
-  res.setHeader("access-control-allow-headers", "content-type");
+function mime(path) {
+  if (path.endsWith(".css")) return "text/css";
+  if (path.endsWith(".js")) return "text/javascript";
+  return "text/html";
 }
 
 const server = createServer(async (req, res) => {
   try {
-    cors(res);
-    if (req.method === "OPTIONS") {
-      res.writeHead(204).end();
-      return;
-    }
     if (req.url === "/api/status") {
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       res.end(JSON.stringify(await collectStatus()));
@@ -179,7 +176,14 @@ const server = createServer(async (req, res) => {
       child.unref();
       return;
     }
-    res.writeHead(404, { "content-type": "text/plain" }).end("Open ITFin-Status.html from the status folder.");
+    const file = req.url === "/" ? "/index.html" : req.url.split("?")[0];
+    const path = join(PUBLIC, file);
+    if (!path.startsWith(PUBLIC) || !existsSync(path) || statSync(path).isDirectory()) {
+      res.writeHead(404).end("Not found");
+      return;
+    }
+    res.writeHead(200, { "content-type": mime(path) });
+    createReadStream(path).pipe(res);
   } catch (err) {
     res.writeHead(500, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: err.message }));

@@ -144,18 +144,18 @@ EOF
 
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.itfin-mcp.autologin.plist
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.itfin-mcp.daily.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.itfin-mcp.status.plist
 ```
 
-The status helper starts at login (for `ITFin-Status.html`). The token check runs every 2 hours and renews it when less than 48 hours are left. The daily job runs Monday–Friday at 17:00 and at login; it logs today only from 17:00 local time onward. Edit `Hour` in the plist to change the time. The schedules use the current Node path, so redo this step if you switch Node versions.
+The token check runs every 2 hours and renews it when less than 48 hours are left. The daily job runs Monday–Friday at 17:00 and at login; it logs today only from 17:00 local time onward. Edit `Hour` in the plist to change the time. The schedules use the current Node path, so redo this step if you switch Node versions.
 
 ## Local status page
 
-**Double-click** `status/ITFin-Status.html` (a shortcut is on your Desktop: **ITFin Status.html**).
+```bash
+cd ~/.itfin-mcp/auto
+npm run status
+```
 
-Each **Refresh** loads token state, schedulers, this week’s ITFin hours and log tails. It does **not** open the ITFin website or sign in to Microsoft.
-
-Browsers cannot read the Keychain from a file alone, so a tiny helper (`com.itfin-mcp.status`) runs in the background after you log in to macOS. You never start it by hand. Optional buttons on the page test headless or interactive Microsoft sign-in only if you click them.
+Open [http://127.0.0.1:17340](http://127.0.0.1:17340). **Refresh** only reads the Keychain token and log files — no ITFin website login. Use **Probe** buttons only when you want to test Microsoft sign-in / MFA.
 
 ## Day to day
 
