@@ -150,12 +150,16 @@ The token check runs every 2 hours and renews it when less than 48 hours are lef
 
 ## Local status page
 
+**Easiest:** double-click **`Open ITFin Status.command`** (on your Desktop or in `status/`). It starts the local server if needed and opens [http://127.0.0.1:17340](http://127.0.0.1:17340) in your browser. A plain `.html` file cannot start Node — this launcher is the double-click equivalent.
+
+Or from Terminal (foreground server, Ctrl+C to stop):
+
 ```bash
 cd ~/.itfin-mcp/auto
 npm run status
 ```
 
-Open [http://127.0.0.1:17340](http://127.0.0.1:17340). **Refresh** only reads the Keychain token and log files — no ITFin website login. Use **Probe** buttons only when you want to test Microsoft sign-in / MFA.
+**Refresh** only reads the Keychain token and log files — no ITFin website login. Use **Probe** buttons only when you want to test Microsoft sign-in / MFA.
 
 ## Day to day
 

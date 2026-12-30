@@ -2,5 +2,6 @@ node_modules/
 *.log
 status/launchd.out.log
 status/launchd.err.log
+status/local-server.log
 state.json
 config.local.json
