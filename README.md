@@ -150,7 +150,9 @@ The token check runs every 2 hours and renews it when less than 48 hours are lef
 
 ## Local status page
 
-**Easiest:** double-click **`Open ITFin Status.command`** (on your Desktop or in `status/`). It starts the local server if needed and opens [http://127.0.0.1:17340](http://127.0.0.1:17340) in your browser. A plain `.html` file cannot start Node — this launcher is the double-click equivalent.
+**Easiest:** click **ITFin Status** in the **Dock** (or double-click **`Open ITFin Status.command`** on the Desktop). It starts the local server if needed and opens [http://127.0.0.1:17340](http://127.0.0.1:17340). A plain `.html` file cannot start Node — use the Dock app or `.command` instead.
+
+To reinstall the Dock icon after an update: `bash ~/.itfin-mcp/auto/status/install-dock-app.sh`
 
 Or from Terminal (foreground server, Ctrl+C to stop):
 
