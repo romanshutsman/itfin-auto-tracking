@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ITFin auto-tracking — status</title>
+    <style>
+      :root {
+        --bg: #0f1419;
+        --panel: #1a2332;
+        --border: #2d3a4d;
+        --text: #e7ecf3;
+        --muted: #8b9cb3;
+        --ok: #3dd68c;
+        --warn: #f5c542;
+        --err: #f07178;
+        --accent: #6cb6ff;
+        font-family: "SF Pro Text", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 600;
+      }
+      .sub {
+        margin: 0.35rem 0 0.75rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      button {
+        background: var(--accent);
+        color: #0a1628;
+        border: none;
+        border-radius: 6px;
+        padding: 0.45rem 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--border);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .auto {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      main {
+        padding: 1rem 1.5rem 2rem;
+        max-width: 960px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .badge.ok {
+        background: color-mix(in srgb, var(--ok) 25%, transparent);
+        color: var(--ok);
+      }
+      .badge.warn {
+        background: color-mix(in srgb, var(--warn) 25%, transparent);
+        color: var(--warn);
+      }
+      .badge.err {
+        background: color-mix(in srgb, var(--err) 25%, transparent);
+        color: var(--err);
+      }
+      .grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+      }
+      .card h2 {
+        margin: 0 0 0.65rem;
+        font-size: 1rem;
+      }
+      dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.35rem 1rem;
+        font-size: 0.9rem;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+      }
+      .log {
+        font-family: ui-monospace, monospace;
+        font-size: 0.72rem;
+        background: #0a0e14;
+        border-radius: 6px;
+        padding: 0.65rem;
+        max-height: 180px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.4rem 0.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .hint {
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--warn) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+        font-size: 0.85rem;
+      }
+      .actions {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .loading {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>ITFin auto-tracking</h1>
+      <p class="sub">Double-click this file anytime. Data loads on refresh only — no ITFin website login.</p>
+      <div class="toolbar">
+        <button type="button" id="refresh">Refresh</button>
+        <label class="auto"><input type="checkbox" id="auto" checked /> Auto-refresh 60s</label>
+        <span id="updated" class="muted"></span>
+      </div>
+    </header>
+    <main id="app"><p class="loading">Loading…</p></main>
+    <script>
+      const API = "http://127.0.0.1:17340";
+      const app = document.getElementById("app");
+      const updated = document.getElementById("updated");
+      const refreshBtn = document.getElementById("refresh");
+      const autoCb = document.getElementById("auto");
+
+      function badge(level) {
+        const map = { ok: "ok", warn: "warn", error: "err" };
+        const label = { ok: "OK", warn: "Attention", error: "Problem" };
+        return `<span class="badge ${map[level] || "warn"}">${label[level] || level}</span>`;
+      }
+      function fmtHours(h) {
+        if (h === undefined || h === null || Number.isNaN(h)) return "—";
+        if (h < 0) return "expired";
+        if (h < 48) return `${h.toFixed(1)} h`;
+        return `${(h / 24).toFixed(1)} d`;
+      }
+      function fmtIso(iso) {
+        if (!iso) return "—";
+        try {
+          return new Date(iso).toLocaleString();
+        } catch {
+          return iso;
+        }
+      }
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function render(data) {
+        const mfa = data.microsoft.mfaLikelyNeeded || data.microsoft.recentMfaMention;
+        app.innerHTML = `
+    <section class="card" style="margin-bottom:1rem">
+      <h2>Overall ${badge(data.overall === "error" ? "error" : data.overall === "warn" ? "warn" : "ok")}</h2>
+      <dl>
+        <dt>Workspace</dt><dd>${data.workspace ?? "—"}</dd>
+        <dt>Timezone</dt><dd>${data.timezone}</dd>
+        <dt>Checked</dt><dd>${fmtIso(data.at)}</dd>
+      </dl>
+      ${mfa ? `<div class="hint">Last headless renewal may need <strong>Microsoft sign-in or MFA</strong>. Use interactive login once, then headless should work again until your org asks for MFA again.</div>` : ""}
+    </section>
+    <div class="grid">
+      <section class="card">
+        <h2>ITFin token</h2>
+        <dl>
+          <dt>Valid</dt><dd>${data.itfin.valid ? "yes" : "no"}</dd>
+          <dt>Account</dt><dd>${data.itfin.email ?? "—"}</dd>
+          <dt>Expires</dt><dd>${fmtIso(data.itfin.expiresAt)} (${fmtHours(data.itfin.hoursUntilExpiry)})</dd>
+          <dt>Next reminder</dt><dd>${fmtIso(data.itfin.nextReminderAt)}</dd>
+          ${data.itfin.reason ? `<dt>Reason</dt><dd>${data.itfin.reason}</dd>` : ""}
+        </dl>
+        <div class="actions">
+          <button type="button" class="secondary" id="probe-headless">Probe headless renewal</button>
+          <button type="button" class="secondary" id="probe-interactive">Open interactive login</button>
+        </div>
+        <p class="muted" style="margin:0.5rem 0 0;font-size:0.8rem">Optional — only if you want to test Microsoft sign-in / MFA.</p>
+      </section>
+      <section class="card">
+        <h2>Cursor (comments)</h2>
+        <dl>
+          <dt>Status</dt><dd>${data.cursor.status}</dd>
+          <dt>Account</dt><dd>${data.cursor.email ?? "—"}</dd>
+          <dt>Key expires</dt><dd>${data.cursor.status === "logged-in" ? `${fmtIso(data.cursor.apiKeyExpiresAtMs)} (${fmtHours(data.cursor.hoursUntilExpiry)})` : "—"}</dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>Schedulers (launchd)</h2>
+        <dl>
+          <dt>Daily</dt><dd>${data.schedulers.daily.loaded ? `${data.schedulers.daily.schedule}, state ${data.schedulers.daily.state}, last exit ${data.schedulers.daily.lastExit ?? "—"}` : "not loaded"}</dd>
+          <dt>Autologin</dt><dd>${data.schedulers.autologin.loaded ? `${data.schedulers.autologin.schedule}, state ${data.schedulers.autologin.state}, last exit ${data.schedulers.autologin.lastExit ?? "—"}` : "not loaded"}</dd>
+          <dt>Chrome profile</dt><dd>${data.microsoft.profileExists ? "present" : "missing"}</dd>
+        </dl>
+      </section>
+    </div>
+    <section class="card" style="margin-top:1rem">
+      <h2>This week (ITFin)</h2>
+      ${
+        data.timesheet
+          ? `<table><thead><tr><th>Date</th><th>Hours</th><th>Status</th><th>Comment</th></tr></thead><tbody>${data.timesheet
+              .map(
+                (d) => `<tr><td>${d.date}</td><td>${d.hours || "—"}</td><td>${d.status}${d.weekend ? " (weekend)" : ""}${d.holiday ? " (holiday)" : ""}</td><td>${d.comment ? escapeHtml(d.comment) : "—"}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+          : `<p class="muted">Could not load entries (token missing or ITFin unreachable).</p>`
+      }
+    </section>
+    <div class="grid" style="margin-top:1rem">
+      <section class="card"><h2>autologin.log</h2><div class="log">${escapeHtml(data.logs.autologin.join("\n") || "(empty)")}</div></section>
+      <section class="card"><h2>daily.log</h2><div class="log">${escapeHtml(data.logs.daily.join("\n") || "(empty)")}</div></section>
+    </div>`;
+        document.getElementById("probe-headless")?.addEventListener("click", () => probe(false));
+        document.getElementById("probe-interactive")?.addEventListener("click", () => probe(true));
+      }
+
+      async function probe(interactive) {
+        if (!interactive && !confirm("Run headless token renewal now? (no browser unless Microsoft asks)")) return;
+        await fetch(`${API}/api/probe-autologin`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ interactive }),
+        });
+        alert(interactive ? "Interactive login started — check Chrome." : "Headless renewal started — refresh in ~10s.");
+      }
+
+      async function load() {
+        refreshBtn.disabled = true;
+        try {
+          const res = await fetch(`${API}/api/status`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          render(await res.json());
+          updated.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+        } catch (err) {
+          app.innerHTML = `<div class="hint"><strong>Could not reach the local helper</strong> (${escapeHtml(err.message)}).<br><br>
+        A small background service (installed with the tracker) reads the Keychain and logs for this page. It starts when you log in to macOS.<br><br>
+        Try logging out and back in, or run once: <code>launchctl kickstart -k gui/$(id -u)/com.itfin-mcp.status</code></div>`;
+        } finally {
+          refreshBtn.disabled = false;
+        }
+      }
+
+      refreshBtn.addEventListener("click", load);
+      let timer = setInterval(() => autoCb.checked && load(), 60_000);
+      autoCb.addEventListener("change", () => {
+        clearInterval(timer);
+        if (autoCb.checked) timer = setInterval(load, 60_000);
+      });
+      load();
+    </script>
+  </body>
+</html>
