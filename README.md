@@ -152,14 +152,9 @@ The token check runs every 2 hours and renews it when less than 48 hours are lef
 
 **Easiest:** click **ITFin Status** in the **Dock** (or double-click **`Open ITFin Status.command`** on the Desktop). It starts the local server if needed and opens [http://127.0.0.1:17340](http://127.0.0.1:17340). A plain `.html` file cannot start Node — use the Dock app or `.command` instead.
 
-**Stop the server**
+**Toggle:** click **ITFin Status** in the Dock once to **start** (opens the dashboard); click again to **stop**. Same for **`Open ITFin Status.command`** on the Desktop. Optional: **`Stop ITFin Status.command`** stops only (never starts).
 
-- **Dock:** while **ITFin Status** is running (dot under the icon), **right-click → Quit** stops the server.
-- **Dock / Finder click** when already running: dialog **Stop server** / **Open dashboard**.
-- **Finder:** right-click **`ITFin Status.app`** in Applications → **Services** → **Stop ITFin Status Server** (enable in *System Settings → Keyboard → Shortcuts → Services* if it is hidden).
-- Desktop: **`Stop ITFin Status.command`**.
-
-Reinstall Dock icon + Finder service after an update: `bash ~/.itfin-mcp/auto/status/install-dock-app.sh`
+Reinstall Dock icon after an update: `bash ~/.itfin-mcp/auto/status/install-dock-app.sh`
 
 Or from Terminal (foreground server, Ctrl+C to stop):
 

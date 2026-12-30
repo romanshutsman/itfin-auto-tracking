@@ -114,7 +114,7 @@ cat > "$SERVICE_DIR/Contents/document.wflow" <<'WFLOW'
 WFLOW
 plutil -lint "$SERVICE_DIR/Contents/document.wflow" >/dev/null
 
-chmod +x "$AUTO/status/dock-app.sh" "$AUTO/status/lib.sh"
+chmod +x "$AUTO/status/toggle.sh" "$AUTO/status/dock-app.sh" "$AUTO/status/lib.sh"
 
 if command -v dockutil >/dev/null; then
   dockutil --find "ITFin Status" >/dev/null 2>&1 && dockutil --remove "ITFin Status" --no-restart || true
@@ -124,5 +124,4 @@ if command -v dockutil >/dev/null; then
 else
   echo "Installed $APP — brew install dockutil, then rerun to pin to the Dock."
 fi
-echo "Installed Finder service: right-click ITFin Status.app → Services → Stop ITFin Status Server"
-echo "While the server runs, Dock icon stays active: right-click → Quit also stops the server."
+echo "Click ITFin Status in the Dock to start; click again to stop."
