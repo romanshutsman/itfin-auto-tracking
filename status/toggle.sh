@@ -17,6 +17,6 @@ else
     osascript -e 'display alert "ITFin status" message "Could not start. See status/local-server.log"' as critical
     exit 1
   }
-  open "$URL"
+  /usr/bin/open "$URL"
   notify "Server started. Dashboard opened."
 fi
