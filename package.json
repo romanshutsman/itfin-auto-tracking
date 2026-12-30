@@ -2,6 +2,9 @@
   "name": "itfin-auto",
   "private": true,
   "type": "module",
+  "scripts": {
+    "status": "node status/status-server.mjs"
+  },
   "dependencies": {
     "@cursor/sdk": "^1.6.1"
   }

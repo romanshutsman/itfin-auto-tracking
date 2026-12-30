@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ITFin auto-tracking — status</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>ITFin auto-tracking</h1>
+      <p class="sub">Local status only — does not open ITFin or Microsoft unless you click a probe button.</p>
+      <div class="toolbar">
+        <button type="button" id="refresh">Refresh</button>
+        <label class="auto"><input type="checkbox" id="auto" checked /> Auto-refresh 60s</label>
+        <span id="updated" class="muted"></span>
+      </div>
+    </header>
+
+    <main id="app">
+      <p class="loading">Loading…</p>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

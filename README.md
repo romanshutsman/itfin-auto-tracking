@@ -148,6 +148,17 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.itfin-mcp.daily.plis
 
 The token check runs every 2 hours and renews it when less than 48 hours are left. The daily job runs Monday–Friday at 17:00 and at login; it logs today only from 17:00 local time onward. Edit `Hour` in the plist to change the time. The schedules use the current Node path, so redo this step if you switch Node versions.
 
+## Local status page
+
+Check tokens, schedulers and this week’s entries **without** opening ITFin in the browser:
+
+```bash
+cd ~/.itfin-mcp/auto
+npm run status
+```
+
+Open [http://127.0.0.1:17340](http://127.0.0.1:17340). Refresh only reads the Keychain token and log files. Use **Probe headless renewal** or **Open interactive login** only when you want to test whether Microsoft still allows sign-in without MFA.
+
 ## Day to day
 
 Nothing, unless a notification asks:
