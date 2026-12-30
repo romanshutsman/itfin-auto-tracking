@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Logs workdays in ITFin on the project from config.local.json, with a 1–2 sentence comment written
 // from that day's activity (see activity.mjs). Fills open, empty workdays of the last week; today only from
-// 17:00, so a run at login doesn't log a day that isn't over. Days with leave or manual entries are skipped.
+// 17:00, so a run at login before 17:00 doesn't log today. Days with leave or manual entries are skipped.
 //
 //   node daily.mjs                            fill missing days
 //   node daily.mjs --dry-run                  print what would be logged

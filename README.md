@@ -3,7 +3,7 @@
 Fills your [ITFin](https://itfin.io) timesheet automatically on macOS.
 
 - **Login without you:** renews the ITFin token in a hidden Chrome window, reusing your Microsoft "Stay signed in" session. No password is stored.
-- **Daily entry:** every weekday at 18:00 it logs your hours on one ITFin project, with a 1–2 sentence comment written by a Cursor model from what you did that day: Azure Boards items you changed, pull requests you created, your git commits and your prompts in Cursor agent chats.
+- **Daily entry:** every weekday at 17:00 it logs your hours on one ITFin project, with a 1–2 sentence comment written by a Cursor model from what you did that day: Azure Boards items you changed, pull requests you created, your git commits and your prompts in Cursor agent chats.
 
 Days that already have hours, leave or holidays are skipped. If the Mac was off, the next run fills the empty workdays of the past week.
 
@@ -134,7 +134,7 @@ cat > ~/Library/LaunchAgents/com.itfin-mcp.daily.plist <<EOF
   <key>RunAtLoad</key><true/>
   <key>StartCalendarInterval</key>
   <array>
-$(for d in 1 2 3 4 5; do echo "    <dict><key>Weekday</key><integer>$d</integer><key>Hour</key><integer>18</integer><key>Minute</key><integer>0</integer></dict>"; done)
+$(for d in 1 2 3 4 5; do echo "    <dict><key>Weekday</key><integer>$d</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>"; done)
   </array>
   <key>StandardOutPath</key><string>$AUTO/launchd.daily.out.log</string>
   <key>StandardErrorPath</key><string>$AUTO/launchd.daily.err.log</string>
@@ -146,7 +146,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.itfin-mcp.autologin.
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.itfin-mcp.daily.plist
 ```
 
-The token check runs every 2 hours and renews it when less than 48 hours are left. The daily job runs Monday–Friday at 18:00 and at login; it logs today only after 17:00. Edit `Hour` in the plist to change the time. The schedules use the current Node path, so redo this step if you switch Node versions.
+The token check runs every 2 hours and renews it when less than 48 hours are left. The daily job runs Monday–Friday at 17:00 and at login; it logs today only from 17:00 local time onward. Edit `Hour` in the plist to change the time. The schedules use the current Node path, so redo this step if you switch Node versions.
 
 ## Day to day
 
